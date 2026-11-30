@@ -1,0 +1,318 @@
+{
+  "name": "Service 03 - Enterprise E-Commerce Automation System",
+  "nodes": [
+    {
+      "parameters": {
+        "topic": "orders/create"
+      },
+      "type": "n8n-nodes-base.shopifyTrigger",
+      "typeVersion": 1,
+      "position": [
+        -304,
+        -32
+      ],
+      "id": "a55451d0-3b7f-4493-8251-9a3bea73d92e",
+      "name": "Shopify Trigger",
+      "webhookId": "2a2b4fd6-aeea-4b4b-80d4-918e198a4120",
+      "credentials": {
+        "shopifyApi": {
+          "id": "Gm0oXpPzfvYG9Q4T",
+          "name": "Shopify account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.shopify",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -32
+      ],
+      "id": "d8839cb2-c37d-4449-ac51-5fafb1410db3",
+      "name": "Get many orders",
+      "credentials": {
+        "shopifyApi": {
+          "id": "Gm0oXpPzfvYG9Q4T",
+          "name": "Shopify account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1m1NQ6hDQEJHLKNX2guZ0UH9xX_baiSif6R5FqWpijl0/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1m1NQ6hDQEJHLKNX2guZ0UH9xX_baiSif6R5FqWpijl0/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Order ID": "={{ $json.id }}",
+            "Order Number": "={{ $json.name }}",
+            "Customer Name": "={{ $json.customer.first_name }} {{ $json.customer.last_name }}",
+            "Customer Email": "={{ $json.email }}",
+            "Product": "={{ $json.line_items[0].title }}",
+            "Total Price": "={{ $json.total_price }} {{ $json.currency }}",
+            "Payment Status": "={{ $json.financial_status }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Order ID",
+              "displayName": "Order ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Order Number",
+              "displayName": "Order Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Customer Name",
+              "displayName": "Customer Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Customer Email",
+              "displayName": "Customer Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Product",
+              "displayName": "Product",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Total Price",
+              "displayName": "Total Price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Payment Status",
+              "displayName": "Payment Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        144,
+        -32
+      ],
+      "id": "94df275d-df77-4571-8a33-cb94c25f8ee8",
+      "name": "Shopify Order Ledger",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ZWozehApm3jGgQww",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an Enterprise E-Commerce Order Concierge for Zafar Automation Solutions.\nWrite a warm, professional, and concise order confirmation email body (HTML format, no subject line, no markdown code blocks) for the following new order:\n\n- Customer Name: {{ $('Shopify Trigger').item.json.customer.first_name }} {{ $('Shopify Trigger').item.json.customer.last_name }}\n- Order Number: {{ $('Shopify Trigger').item.json.name }}\n- Product Purchased: {{ $('Shopify Trigger').item.json.line_items[0].title }}\n- Total Paid: {{ $('Shopify Trigger').item.json.total_price }} {{ $('Shopify Trigger').item.json.currency }}\n- Payment Status: {{ $('Shopify Trigger').item.json.financial_status }}\n\nIf the order total is $100 or more, include a special VIP Priority Onboarding note thanking them for their high-value order. Sign off as \"Zafar Automation Solutions Team\".",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        368,
+        -32
+      ],
+      "id": "c56b866b-bcdd-45e5-aa2d-88b3ce1cc2ff",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        368,
+        192
+      ],
+      "id": "911331af-a7d1-41e7-8333-80e576f6985d",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "KskgYheGpZvh6WAW",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Shopify Trigger').item.json.email }}",
+        "subject": "=Order Confirmed: {{ $('Shopify Trigger').item.json.name }} - Zafar Automation Solutions",
+        "message": "={{ $json.text }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        736,
+        -32
+      ],
+      "id": "cdacabf3-f285-4837-a522-eaafcdf5b9d1",
+      "name": "Send a message",
+      "webhookId": "8f0122d1-2055-4648-8958-a8c7602c8b77",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YOJsfsIV1jaxrs7E",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "Shopify Trigger": [
+      {
+        "json": {
+          "id": 19075849585009,
+          "order_number": 1001,
+          "name": "#1001",
+          "email": "malikzafarabbasawan5@gmail.com",
+          "financial_status": "paid",
+          "fulfillment_status": null,
+          "total_price": "150.00",
+          "currency": "USD",
+          "created_at": "2026-11-30T10:00:00+05:00",
+          "customer": {
+            "first_name": "Zafar",
+            "last_name": "Abbas",
+            "email": "malikzafarabbasawan5@gmail.com",
+            "phone": "+923104327605"
+          },
+          "line_items": [
+            {
+              "title": "AI Automation Setup Package",
+              "quantity": 1,
+              "price": "150.00"
+            }
+          ],
+          "shipping_address": {
+            "name": "Zafar Abbas",
+            "country": "United States"
+          }
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Shopify Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get many orders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many orders": {
+      "main": [
+        [
+          {
+            "node": "Shopify Order Ledger",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shopify Order Ledger": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "b5911af6-df8b-4396-bb11-2a2ad9c19ae6",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "fa2fd4966574db7289205074e7b81781b706d11259d5e83c66766e93f08e3704"
+  },
+  "nodeGroups": [],
+  "id": "YJGNif9lT58t7aB7",
+  "tags": []
+}
