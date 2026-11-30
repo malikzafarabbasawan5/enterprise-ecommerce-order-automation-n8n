@@ -18,3 +18,4 @@ An automated end-to-end Shopify order processing, financial logging, and AI-powe
 1. Import `Service 03 - Enterprise E-Commerce Automation System.json` into your n8n instance.
 2. Connect your **Shopify**, **Google Sheets**, **Google Gemini**, and **Gmail** credentials.
 3. Map your target Google Sheet columns and activate the workflow.
+<img width="1669" height="933" alt="image" src="https://github.com/user-attachments/assets/82910746-7a6d-4489-8838-d38e6126f2aa" />
